@@ -12,7 +12,7 @@ A LinkedIn-like professional networking platform built as a distributed systems 
 | Relational DB | MySQL 8 |
 | Document DB | MongoDB 7 |
 | Cache / sessions | Redis 7 |
-| Async events | Apache Kafka |
+| Async events | Apache Kafka |...
 | Auth | JWT + bcrypt + Redis blacklist |
 | Containerisation | Docker + Docker Compose |
 
