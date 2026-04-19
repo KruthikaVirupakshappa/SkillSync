@@ -35,28 +35,41 @@ A LinkedIn-like professional networking platform built as a distributed systems 
 
 ## Docs
 
-- [Backend setup & running locally](backend.md)
-- [Full API reference for frontend](api.md)
+- [Backend setup & running locally](backend/backend.md)
+- [Full API reference for frontend](backend/api.md)
 
 ---
 
 ## Quick Start
 
 ```bash
-cp .env.example .env
+cd backend
 docker compose up --build -d
 python scripts/seed.py      # loads realistic test data
+cd ../frontend
+npm install
+npm run dev
 ```
 
 Swagger UI available at `localhost:300X/docs` for each service.
 
 ---
 
+## Repo Layout
+
+```text
+SkillSync/
+├── backend/    # FastAPI services, Docker Compose, Kafka, DB init, seed script
+└── frontend/   # React + Vite frontend
+```
+
+---
+
 ## Environment Setup
 
-The `.env` file is committed to this repo since it only contains local Docker config — no real secrets or API keys. All services read their configuration (database hosts, ports, JWT secret, etc.) from `.env` at runtime.
+The backend `.env` file is committed in `backend/.env` since it only contains local Docker config — no real secrets or API keys. All services read their configuration (database hosts, ports, JWT secret, etc.) from that file at runtime.
 
-If the frontend or any service adds a new port or variable, update `.env` and commit it so everyone stays in sync. If you need to override something locally, change your local `.env` — just don't commit a value that only works on your machine.
+If the frontend or any service adds a new port or variable, update `backend/.env` and commit it so everyone stays in sync. If you need to override something locally, change your local copy — just don't commit a value that only works on your machine.
 
 ---
 
