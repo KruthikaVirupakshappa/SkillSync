@@ -1,10 +1,9 @@
 """
 Job service tests — all external I/O (MySQL, Redis, Kafka) is mocked.
-Run from the SkillSync root:
-    cd services/job_service && pytest tests/
+Run from the SkillSync backend root:
+    cd backend/services/job_service && PYTHONPATH=../.. pytest tests/
 """
 import pytest
-import pytest_asyncio
 from unittest.mock import AsyncMock, patch, MagicMock
 from httpx import AsyncClient, ASGITransport
 
@@ -16,7 +15,7 @@ for mod in ("aiomysql", "aiokafka", "redis.asyncio"):
     sys.modules.setdefault(mod, MagicMock())
 
 from shared.middleware.auth import get_current_user  # noqa: E402
-from backend.main import app  # noqa: E402
+from main import app  # noqa: E402
 
 RECRUITER = {"user_id": 1, "role": "recruiter", "email": "r@test.com"}
 MEMBER    = {"user_id": 10, "role": "member",    "email": "m@test.com"}

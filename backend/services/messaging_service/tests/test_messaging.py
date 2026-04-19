@@ -1,7 +1,7 @@
 """
 Messaging service tests — MongoDB and Kafka are mocked.
-Run from the SkillSync root:
-    cd services/messaging_service && pytest tests/
+Run from the SkillSync backend root:
+    cd backend/services/messaging_service && PYTHONPATH=../.. pytest tests/
 """
 import pytest
 import sys
@@ -11,7 +11,7 @@ for mod in ("aiomysql", "aiokafka", "redis.asyncio"):
     sys.modules.setdefault(mod, MagicMock())
 
 from shared.middleware.auth import get_current_user  # noqa: E402
-from backend.main import app  # noqa: E402
+from main import app  # noqa: E402
 from httpx import AsyncClient, ASGITransport  # noqa: E402
 
 USER_A = {"user_id": 1, "role": "member", "email": "a@test.com"}
