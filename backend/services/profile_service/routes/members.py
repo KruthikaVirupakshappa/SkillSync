@@ -23,7 +23,9 @@ async def get(body: GetMemberRequest, u=Depends(get_current_user)):
 
 @router.post("/update")
 async def update(body: UpdateMemberRequest, u=Depends(get_current_user)):
-    data = await ctrl.update(body.model_dump(exclude_none=True), u["user_id"])
+    # Do not use exclude_none=True: nested experience/education entries must keep
+    # explicit nulls/keys so dates are not dropped before persistence.
+    data = await ctrl.update(body.model_dump(exclude_none=False), u["user_id"])
     return {"success": True, "data": data}
 
 

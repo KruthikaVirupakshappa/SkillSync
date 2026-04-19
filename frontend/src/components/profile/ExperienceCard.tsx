@@ -17,10 +17,20 @@ export function ExperienceCard({
     return "title" in item || "company" in item;
   }
 
+  /** Non-empty trimmed string, or null (treat "" as missing so we fall back to structured fields). */
+  function nonEmpty(s: string | null | undefined) {
+    const t = s?.trim();
+    return t ? t : null;
+  }
+
   function educationDateLabel(item: EducationEntry) {
-    const start = [shortMonth(item.start_month), item.start_year].filter(Boolean).join(" ");
-    const end = [shortMonth(item.end_month), item.end_year ?? item.year].filter(Boolean).join(" ");
-    return [start, end].filter(Boolean).join(" - ") || String(item.year ?? "");
+    const start = [shortMonth(item.start_month), item.start_year].filter((v) => v !== null && v !== undefined && `${v}` !== "").join(" ");
+    const end = [shortMonth(item.end_month), item.end_year ?? item.year].filter((v) => v !== null && v !== undefined && `${v}` !== "").join(" ");
+    if (start && end) return `${start} - ${end}`;
+    if (start) return start;
+    if (end) return end;
+    if (item.year !== null && item.year !== undefined && `${item.year}` !== "") return String(item.year);
+    return "";
   }
 
   function educationHeading(item: EducationEntry) {
@@ -99,11 +109,17 @@ export function ExperienceCard({
   }
 
   function experienceDateLabel(item: ExperienceEntry) {
-    const derivedStart = item.start ?? ([shortMonth(item.start_month), item.start_year].filter(Boolean).join(" ") || null);
-    const derivedEnd =
-      item.end ??
-      (item.is_current ? "Present" : ([shortMonth(item.end_month), item.end_year].filter(Boolean).join(" ") || null));
-    const range = [derivedStart, derivedEnd].filter(Boolean).join(" - ");
+    const isCurrent = Boolean(item.is_current);
+    const startFromParts =
+      [shortMonth(item.start_month), item.start_year].filter((v) => v !== null && v !== undefined && `${v}` !== "").join(" ") || null;
+    const startDisp = startFromParts ?? nonEmpty(item.start);
+
+    const endFromParts = isCurrent
+      ? "Present"
+      : [shortMonth(item.end_month), item.end_year].filter((v) => v !== null && v !== undefined && `${v}` !== "").join(" ") || null;
+    const endDisp = isCurrent ? "Present" : endFromParts ?? nonEmpty(item.end);
+
+    const range = [startDisp, endDisp].filter(Boolean).join(" - ");
     const duration = experienceDuration(item);
     return [range, duration].filter(Boolean).join(" · ");
   }

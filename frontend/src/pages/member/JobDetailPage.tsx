@@ -23,13 +23,22 @@ export function JobDetailPage() {
   const [applied, setApplied] = useState(false);
 
   useEffect(() => {
-    if (!job_id) return;
-    setLoading(true);
-    void getJob(Number(job_id)).then((data) => {
-      setJob(data);
+    if (!job_id) {
+      setJob(null);
       setLoading(false);
-      void trackJobView(data.job_id, userId ?? undefined);
-    });
+      return;
+    }
+    setLoading(true);
+    void getJob(Number(job_id))
+      .then((data) => {
+        setJob(data);
+        void trackJobView(data.job_id, userId ?? undefined).catch(() => undefined);
+      })
+      .catch((error: unknown) => {
+        toast.error(error instanceof Error ? error.message : "Could not load job");
+        setJob(null);
+      })
+      .finally(() => setLoading(false));
   }, [job_id, userId]);
 
   if (loading || !job) {

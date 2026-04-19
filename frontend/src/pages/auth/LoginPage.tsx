@@ -5,6 +5,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { login } from "../../api/auth";
+import { getApiErrorMessage } from "../../utils/getApiErrorMessage";
 import { authStore } from "../../context/AuthContext";
 import { Alert } from "../../components/ui/Alert";
 import { Button } from "../../components/ui/Button";
@@ -36,10 +37,10 @@ export function LoginPage() {
       setAuth({ token: data.token, userId: data.user_id, role: data.role });
       toast.success("Signed in", { id: loading });
       navigate(data.role === "recruiter" ? "/recruiter/dashboard" : "/feed");
-    } catch (submitError) {
-      setError("Invalid email or password");
-      toast.error("Could not sign in", { id: loading });
-      void submitError;
+    } catch (submitError: unknown) {
+      const message = getApiErrorMessage(submitError);
+      setError(message || "Invalid email or password");
+      toast.error(message || "Could not sign in", { id: loading });
     }
   }
 

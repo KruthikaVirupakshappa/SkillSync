@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { login, logout, register as registerAuth } from "../../api/auth";
+import { getApiErrorMessage } from "../../utils/getApiErrorMessage";
 import { createMember } from "../../api/members";
 import { createRecruiter } from "../../api/recruiters";
 import { Button } from "../../components/ui/Button";
@@ -78,9 +79,9 @@ export function RegisterPage() {
       clearAuth();
       toast.success("Account created", { id: loading });
       navigate("/login");
-    } catch {
+    } catch (error: unknown) {
       clearAuth();
-      toast.error("Could not create account", { id: loading });
+      toast.error(getApiErrorMessage(error), { id: loading });
     }
   }
 

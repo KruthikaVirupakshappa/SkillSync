@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import toast from "react-hot-toast";
 import { Area, AreaChart, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis } from "recharts";
 import { getMemberDashboard } from "../../api/analytics";
 import { getApplicationsByMember } from "../../api/applications";
@@ -19,23 +20,43 @@ const statusColors: Record<string, string> = {
 
 export function MemberDashboardPage() {
   const userId = authStore((state) => state.userId);
+  const [loading, setLoading] = useState(true);
   const [dashboard, setDashboard] = useState<MemberDashboard | null>(null);
   const [applicationsCount, setApplicationsCount] = useState(0);
 
   useEffect(() => {
-    if (!userId) return;
-    void Promise.all([getMemberDashboard(userId), getApplicationsByMember(userId)]).then(([dash, apps]) => {
-      setDashboard(dash);
-      setApplicationsCount(apps.total);
-    });
+    if (!userId) {
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    void Promise.all([getMemberDashboard(userId), getApplicationsByMember(userId)])
+      .then(([dash, apps]) => {
+        setDashboard(dash);
+        setApplicationsCount(apps.total);
+      })
+      .catch((error: unknown) => {
+        toast.error(error instanceof Error ? error.message : "Could not load dashboard");
+        setDashboard(null);
+      })
+      .finally(() => setLoading(false));
   }, [userId]);
 
-  if (!dashboard) {
+  if (loading) {
     return (
       <div className="space-y-4">
         <CardSkeleton />
         <CardSkeleton />
       </div>
+    );
+  }
+
+  if (!dashboard) {
+    return (
+      <section className="space-y-4">
+        <h1 className="text-2xl font-bold">Dashboard</h1>
+        <p className="text-sm text-text-secondary">We could not load your analytics. Try again later.</p>
+      </section>
     );
   }
 
@@ -72,16 +93,22 @@ export function MemberDashboardPage() {
         </ChartCard>
         <ChartCard title="Application status breakdown">
           <div className="h-72">
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie data={dashboard.application_status_breakdown} dataKey="count" innerRadius={60} outerRadius={100}>
-                  {dashboard.application_status_breakdown.map((entry) => (
-                    <Cell key={entry.status} fill={statusColors[entry.status] ?? "#0a66c2"} />
-                  ))}
-                </Pie>
-                <Tooltip />
-              </PieChart>
-            </ResponsiveContainer>
+            {dashboard.application_status_breakdown?.length ? (
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie data={dashboard.application_status_breakdown} dataKey="count" innerRadius={60} outerRadius={100}>
+                    {dashboard.application_status_breakdown.map((entry) => (
+                      <Cell key={entry.status} fill={statusColors[entry.status] ?? "#0a66c2"} />
+                    ))}
+                  </Pie>
+                  <Tooltip />
+                </PieChart>
+              </ResponsiveContainer>
+            ) : (
+              <p className="flex h-full items-center justify-center text-sm text-text-secondary">
+                No application status events yet (updates appear after recruiters change application status).
+              </p>
+            )}
           </div>
         </ChartCard>
       </div>

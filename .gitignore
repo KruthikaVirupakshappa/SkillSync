@@ -136,7 +136,7 @@ celerybeat.pid
 *.sage.py
 
 # Environments
-.env
+# (.env not listed here — backend/.env is tracked for local Docker defaults; avoid committing real secrets.)
 .envrc
 .venv
 env/

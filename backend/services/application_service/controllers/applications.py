@@ -52,7 +52,7 @@ async def update_app_status(application_id: int, new_status: str, actor_id) -> d
         raise HTTPException(400, f"Invalid transition: {app['status']} → {new_status}. Allowed: {allowed}")
     old_status = app["status"]
     await update_status(application_id, new_status)
-    await emit_status_changed(str(actor_id), application_id, old_status, new_status, app["job_id"])
+    await emit_status_changed(str(actor_id), application_id, old_status, new_status, app["job_id"], app["member_id"])
     return {"application_id": application_id, "old_status": old_status, "new_status": new_status}
 
 
@@ -75,5 +75,5 @@ async def withdraw(application_id: int, member_id) -> dict:
     old_status = app["status"]
     if not await withdraw_application(application_id):
         raise HTTPException(400, "Withdraw failed")
-    await emit_status_changed(str(member_id), application_id, old_status, "withdrawn", app["job_id"])
+    await emit_status_changed(str(member_id), application_id, old_status, "withdrawn", app["job_id"], app["member_id"])
     return {"application_id": application_id, "old_status": old_status, "new_status": "withdrawn"}

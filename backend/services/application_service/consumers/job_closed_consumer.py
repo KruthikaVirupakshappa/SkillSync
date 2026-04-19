@@ -21,7 +21,11 @@ async def start_job_closed_consumer() -> None:
         if affected > 0:
             await emit_status_changed(
                 envelope.get("actor_id", "system"),
-                f"bulk-{job_id}", "submitted", "rejected", job_id,
+                f"bulk-{job_id}",
+                "submitted",
+                "rejected",
+                job_id,
+                None,
             )
 
     await start_consumer("application-service-job-closed", [topics.JOB_CLOSED], handler)

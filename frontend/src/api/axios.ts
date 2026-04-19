@@ -1,5 +1,6 @@
 import axios from "axios";
 import { authStore } from "../context/AuthContext";
+import { getApiErrorMessage } from "../utils/getApiErrorMessage";
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL ?? "/api",
@@ -23,7 +24,8 @@ api.interceptors.response.use(
       authStore.getState().logout();
       window.location.href = "/login";
     }
-    return Promise.reject(error);
+    const message = getApiErrorMessage(error);
+    return Promise.reject(message ? new Error(message) : error);
   }
 );
 

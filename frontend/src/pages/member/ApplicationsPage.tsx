@@ -1,6 +1,7 @@
 import { ClipboardList } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import toast from "react-hot-toast";
 import { getApplication, getApplicationsByMember, withdrawApplication } from "../../api/applications";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
@@ -25,10 +26,14 @@ export function ApplicationsPage() {
 
   useEffect(() => {
     if (!userId) return;
-    void getApplicationsByMember(userId).then((data) => {
-      setApplications(data.applications);
-      setLoading(false);
-    });
+    void getApplicationsByMember(userId)
+      .then((data) => {
+        setApplications(data.applications);
+      })
+      .catch((error: unknown) => {
+        toast.error(error instanceof Error ? error.message : "Could not load applications");
+      })
+      .finally(() => setLoading(false));
   }, [userId]);
 
   async function toggleExpanded(application: Application) {
@@ -38,8 +43,14 @@ export function ApplicationsPage() {
       return;
     }
     setExpandedId(application.application_id);
-    const detail = await getApplication(application.application_id);
-    setExpandedDetail(detail);
+    try {
+      const detail = await getApplication(application.application_id);
+      setExpandedDetail(detail);
+    } catch (error: unknown) {
+      toast.error(error instanceof Error ? error.message : "Could not load details");
+      setExpandedId(null);
+      setExpandedDetail(null);
+    }
   }
 
   const filtered = status === "all" ? applications : applications.filter((application) => application.status === status);
@@ -100,13 +111,17 @@ export function ApplicationsPage() {
                 className="text-[#cc1016]"
                 onClick={(event) => {
                   event.stopPropagation();
-                  void withdrawApplication(application.application_id).then(() =>
-                    setApplications((current) =>
-                      current.map((item) =>
-                        item.application_id === application.application_id ? { ...item, status: "withdrawn" } : item
+                  void withdrawApplication(application.application_id)
+                    .then(() =>
+                      setApplications((current) =>
+                        current.map((item) =>
+                          item.application_id === application.application_id ? { ...item, status: "withdrawn" } : item
+                        )
                       )
                     )
-                  );
+                    .catch((error: unknown) => {
+                      toast.error(error instanceof Error ? error.message : "Could not withdraw");
+                    });
                 }}
               >
                 Withdraw

@@ -79,6 +79,20 @@ def _safe_str(value: Any) -> str | None:
     return text or None
 
 
+def _first(entry: dict, *keys: str):
+    """Return first non-empty value for camelCase / snake_case aliases."""
+    for key in keys:
+        if key not in entry:
+            continue
+        val = entry.get(key)
+        if val is None:
+            continue
+        if isinstance(val, str) and not val.strip():
+            continue
+        return val
+    return None
+
+
 def _normalize_experience(entries: Any) -> list[dict]:
     if not isinstance(entries, list):
         return []
@@ -87,24 +101,24 @@ def _normalize_experience(entries: Any) -> list[dict]:
     for entry in entries:
         if not isinstance(entry, dict):
             continue
-        title = _safe_str(entry.get("title"))
-        company = _safe_str(entry.get("company") or entry.get("organization"))
+        title = _safe_str(_first(entry, "title"))
+        company = _safe_str(_first(entry, "company", "organization"))
         if not title and not company:
             continue
 
         normalized.append(
             {
                 "title": title or "Untitled role",
-                "employment_type": _safe_str(entry.get("employment_type")),
+                "employment_type": _safe_str(_first(entry, "employment_type", "employmentType")),
                 "company": company or "Unknown organization",
-                "is_current": bool(entry.get("is_current")),
-                "start_month": _safe_str(entry.get("start_month")),
-                "start_year": _safe_int(entry.get("start_year")),
-                "end_month": _safe_str(entry.get("end_month")),
-                "end_year": _safe_int(entry.get("end_year")),
-                "location": _safe_str(entry.get("location")),
-                "location_type": _safe_str(entry.get("location_type")),
-                "description": _safe_str(entry.get("description")),
+                "is_current": bool(_first(entry, "is_current", "isCurrent")),
+                "start_month": _safe_str(_first(entry, "start_month", "startMonth")),
+                "start_year": _safe_int(_first(entry, "start_year", "startYear")),
+                "end_month": _safe_str(_first(entry, "end_month", "endMonth")),
+                "end_year": _safe_int(_first(entry, "end_year", "endYear")),
+                "location": _safe_str(_first(entry, "location")),
+                "location_type": _safe_str(_first(entry, "location_type", "locationType")),
+                "description": _safe_str(_first(entry, "description")),
             }
         )
     return normalized
@@ -118,21 +132,25 @@ def _normalize_education(entries: Any) -> list[dict]:
     for entry in entries:
         if not isinstance(entry, dict):
             continue
-        school = _safe_str(entry.get("school"))
+        school = _safe_str(_first(entry, "school"))
         if not school:
             continue
+
+        end_y = _first(entry, "end_year", "endYear")
+        grad_y = _first(entry, "year", "graduationYear", "graduation_year")
+        end_year_val = _safe_int(end_y if end_y is not None else grad_y)
 
         normalized.append(
             {
                 "school": school,
-                "degree": _safe_str(entry.get("degree")),
-                "field_of_study": _safe_str(entry.get("field_of_study") or entry.get("field")),
-                "start_month": _safe_str(entry.get("start_month")),
-                "start_year": _safe_int(entry.get("start_year")),
-                "end_month": _safe_str(entry.get("end_month")),
-                "end_year": _safe_int(entry.get("end_year") or entry.get("year")),
-                "grade": _safe_str(entry.get("grade")),
-                "activities": _safe_str(entry.get("activities") or entry.get("activities_and_societies")),
+                "degree": _safe_str(_first(entry, "degree")),
+                "field_of_study": _safe_str(_first(entry, "field_of_study", "fieldOfStudy", "field")),
+                "start_month": _safe_str(_first(entry, "start_month", "startMonth")),
+                "start_year": _safe_int(_first(entry, "start_year", "startYear")),
+                "end_month": _safe_str(_first(entry, "end_month", "endMonth")),
+                "end_year": end_year_val,
+                "grade": _safe_str(_first(entry, "grade")),
+                "activities": _safe_str(_first(entry, "activities", "activities_and_societies", "activitiesAndSocieties")),
             }
         )
     return normalized
