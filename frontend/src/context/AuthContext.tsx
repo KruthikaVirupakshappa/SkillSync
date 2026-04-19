@@ -17,16 +17,18 @@ export const authStore = create<AuthState>()(
       userId: null,
       role: null,
       setAuth: ({ token, userId, role }) => {
-        localStorage.setItem("skillsync_token", token);
+        localStorage.setItem("linkedin_token", token);
+        localStorage.removeItem("skillsync_token");
         set({ token, userId, role });
       },
       logout: () => {
+        localStorage.removeItem("linkedin_token");
         localStorage.removeItem("skillsync_token");
         set({ token: null, userId: null, role: null });
       }
     }),
     {
-      name: "skillsync-auth",
+      name: "linkedin-auth",
       storage: createJSONStorage(() => localStorage)
     }
   )

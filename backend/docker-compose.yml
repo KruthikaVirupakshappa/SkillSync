@@ -4,7 +4,7 @@ services:
   # ── Infrastructure ──────────────────────────────────────────────
   mysql:
     image: mysql:8.0
-    container_name: skillsync_mysql
+    container_name: linkedin_mysql
     restart: unless-stopped
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
@@ -25,7 +25,7 @@ services:
 
   mongo:
     image: mongo:7.0
-    container_name: skillsync_mongo
+    container_name: linkedin_mongo
     restart: unless-stopped
     environment:
       MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME}
@@ -44,7 +44,7 @@ services:
 
   redis:
     image: redis:7.2-alpine
-    container_name: skillsync_redis
+    container_name: linkedin_redis
     restart: unless-stopped
     ports:
       - "6380:6379"
@@ -58,7 +58,7 @@ services:
 
   kafka:
     image: apache/kafka:3.7.0
-    container_name: skillsync_kafka
+    container_name: linkedin_kafka
     restart: unless-stopped
     environment:
       KAFKA_NODE_ID: 1
@@ -90,7 +90,7 @@ services:
     build:
       context: .
       dockerfile: services/auth_service/Dockerfile
-    container_name: skillsync_auth
+    container_name: linkedin_auth
     restart: unless-stopped
     env_file: .env
     environment:
@@ -114,7 +114,7 @@ services:
     build:
       context: .
       dockerfile: services/profile_service/Dockerfile
-    container_name: skillsync_profile
+    container_name: linkedin_profile
     restart: unless-stopped
     env_file: .env
     environment:
@@ -142,7 +142,7 @@ services:
     build:
       context: .
       dockerfile: services/recruiter_service/Dockerfile
-    container_name: skillsync_recruiter
+    container_name: linkedin_recruiter
     restart: unless-stopped
     env_file: .env
     environment:
@@ -164,7 +164,7 @@ services:
     build:
       context: .
       dockerfile: services/connection_service/Dockerfile
-    container_name: skillsync_connection
+    container_name: linkedin_connection
     restart: unless-stopped
     env_file: .env
     environment:
@@ -190,7 +190,7 @@ services:
     build:
       context: .
       dockerfile: services/job_service/Dockerfile
-    container_name: skillsync_job
+    container_name: linkedin_job
     restart: unless-stopped
     env_file: .env
     environment:
@@ -216,7 +216,7 @@ services:
     build:
       context: .
       dockerfile: services/application_service/Dockerfile
-    container_name: skillsync_application
+    container_name: linkedin_application
     restart: unless-stopped
     env_file: .env
     environment:
@@ -240,7 +240,7 @@ services:
     build:
       context: .
       dockerfile: services/messaging_service/Dockerfile
-    container_name: skillsync_messaging
+    container_name: linkedin_messaging
     restart: unless-stopped
     env_file: .env
     environment:
@@ -264,7 +264,7 @@ services:
     build:
       context: .
       dockerfile: services/analytics_service/Dockerfile
-    container_name: skillsync_analytics
+    container_name: linkedin_analytics
     restart: unless-stopped
     env_file: .env
     environment:

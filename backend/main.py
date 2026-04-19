@@ -41,7 +41,7 @@ HOP_BY_HOP_HEADERS = {
 }
 
 
-app = FastAPI(title="SkillSync Gateway")
+app = FastAPI(title="LinkedIn Class Project Gateway")
 
 if FRONTEND_DIST.exists():
     assets_dir = FRONTEND_DIST / "assets"
@@ -58,7 +58,7 @@ async def health() -> dict[str, object]:
     return {
         "success": True,
         "data": {
-            "service": "skillsync-gateway",
+            "service": "linkedin-class-project-gateway",
             "status": "ok",
             "frontend_dist_exists": FRONTEND_DIST.exists(),
         },

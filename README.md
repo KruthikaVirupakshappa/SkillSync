@@ -1,6 +1,6 @@
-# SkillSync
+# LinkedIn (class project)
 
-A LinkedIn-like professional networking platform built as a distributed systems class project. SkillSync lets members create profiles, connect with each other, browse and apply to jobs, message recruiters, and track their application pipeline. While recruiters can post listings, manage applicants, and communicate with candidates. All activity is streamed through Kafka and aggregated into an analytics layer in real time.
+A LinkedIn-style professional networking platform built as a distributed systems class project. This app lets members create profiles, connect with each other, browse and apply to jobs, message recruiters, and track their application pipeline. Recruiters can post listings, manage applicants, and communicate with candidates. Activity is streamed through Kafka and aggregated into an analytics layer in real time.
 
 ---
 
@@ -58,7 +58,7 @@ Swagger UI available at `localhost:300X/docs` for each service.
 ## Repo Layout
 
 ```text
-SkillSync/
+<repository>/
 ├── backend/    # FastAPI services, Docker Compose, Kafka, DB init, seed script
 └── frontend/   # React + Vite frontend
 ```
@@ -80,9 +80,11 @@ If the frontend or any service adds a new port or variable, update `backend/.env
 Clone the repo over SSH:
 
 ```bash
-git clone git@github.com:KruthikaVirupakshappa/SkillSync.git
-cd SkillSync
+git clone git@github.com:KruthikaVirupakshappa/SkillSync.git linkedin-class-project
+cd linkedin-class-project
 ```
+
+(The remote repository name on GitHub may still be `SkillSync`; cloning into `linkedin-class-project` is optional but keeps your local folder aligned with the product name.)
 
 ### Every development session
 

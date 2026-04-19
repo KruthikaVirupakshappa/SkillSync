@@ -2,7 +2,7 @@ import axios from "axios";
 
 /**
  * Extract a user-facing message from axios / API error responses.
- * Supports SkillSync `{ success, error }` and FastAPI `{ detail }` shapes.
+ * Supports our API `{ success, error }` and FastAPI `{ detail }` shapes.
  */
 export function getApiErrorMessage(error: unknown): string {
   if (axios.isAxiosError(error)) {

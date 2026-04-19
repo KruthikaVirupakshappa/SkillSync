@@ -1,6 +1,6 @@
 """
 Job service tests — all external I/O (MySQL, Redis, Kafka) is mocked.
-Run from the SkillSync backend root:
+Run from `backend/` (PYTHONPATH includes this folder — see CI):
     cd backend/services/job_service && PYTHONPATH=../.. pytest tests/
 """
 import pytest

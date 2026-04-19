@@ -10,7 +10,10 @@ const api = axios.create({
 });
 
 api.interceptors.request.use((config) => {
-  const token = authStore.getState().token ?? localStorage.getItem("skillsync_token");
+  const token =
+    authStore.getState().token ??
+    localStorage.getItem("linkedin_token") ??
+    localStorage.getItem("skillsync_token");
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }

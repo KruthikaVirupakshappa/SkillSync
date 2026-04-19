@@ -1,6 +1,6 @@
 """
 Messaging service tests — MongoDB and Kafka are mocked.
-Run from the SkillSync backend root:
+Run from `backend/` (PYTHONPATH includes this folder — see CI):
     cd backend/services/messaging_service && PYTHONPATH=../.. pytest tests/
 """
 import pytest

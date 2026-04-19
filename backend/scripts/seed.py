@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-SkillSync mock data seed script.
+LinkedIn class project — mock data seed script.
 
 Creates a complete dataset to exercise every workflow:
   - 3 members + 2 recruiters registered and profiled

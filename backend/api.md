@@ -1,4 +1,4 @@
-# SkillSync API Reference
+# LinkedIn (class project) API Reference
 
 ## Conventions
 

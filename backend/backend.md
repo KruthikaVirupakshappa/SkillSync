@@ -1,4 +1,4 @@
-# SkillSync Backend — Developer Guide
+# LinkedIn (class project) — Backend Developer Guide
 
 ## Architecture
 
@@ -32,7 +32,7 @@
 ### Start everything
 
 ```bash
-cd SkillSync
+cd backend   # from your clone of the repository
 docker compose up --build
 ```
 
@@ -106,14 +106,14 @@ Tests mock all infrastructure — no Docker required.
 
 ```bash
 # Install test deps (once per service)
-cd services/job_service && pip install -r requirements.txt
-cd services/application_service && pip install -r requirements.txt
-cd services/messaging_service && pip install -r requirements.txt
+cd backend/services/job_service && pip install -r requirements.txt
+cd backend/services/application_service && pip install -r requirements.txt
+cd backend/services/messaging_service && pip install -r requirements.txt
 
-# Run
-cd services/job_service         && pytest tests/ -v
-cd services/application_service && pytest tests/ -v
-cd services/messaging_service   && pytest tests/ -v
+# Run (PYTHONPATH must include the backend folder for `shared`)
+cd backend/services/job_service && PYTHONPATH=../.. pytest tests/ -v
+cd backend/services/application_service && PYTHONPATH=../.. pytest tests/ -v
+cd backend/services/messaging_service && PYTHONPATH=../.. pytest tests/ -v
 ```
 
 ---
@@ -141,12 +141,12 @@ Defined in `.env` at the project root. Key variables:
 ```
 MYSQL_HOST=mysql
 MYSQL_PORT=3306
-MYSQL_USER=skillsync
-MYSQL_PASSWORD=skillsync
-MYSQL_DATABASE=skillsync
+MYSQL_USER=linkedin_user
+MYSQL_PASSWORD=<your-password>
+MYSQL_DATABASE=linkedin_db
 
 MONGO_URI=mongodb://mongo:27017
-MONGO_DB=skillsync
+MONGO_DB=linkedin_db
 
 REDIS_HOST=redis
 REDIS_PORT=6379
@@ -163,7 +163,7 @@ JWT_EXPIRY_HOURS=24
 ## Project Structure
 
 ```
-SkillSync/
+backend/
 ├── docker-compose.yml
 ├── .env
 ├── database/

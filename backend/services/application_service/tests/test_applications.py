@@ -1,6 +1,6 @@
 """
 Application service tests — MySQL, Redis, Kafka are mocked.
-Run from the SkillSync root:
+Run from `backend/` (PYTHONPATH includes this folder — see CI):
     cd services/application_service && pytest tests/
 """
 import pytest
