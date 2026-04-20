@@ -137,6 +137,7 @@ celerybeat.pid
 
 # Environments
 # (.env not listed here — backend/.env is tracked for local Docker defaults; avoid committing real secrets.)
+backend/.env.local
 .envrc
 .venv
 env/

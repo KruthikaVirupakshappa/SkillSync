@@ -15,8 +15,10 @@ export async function createRecruiter(payload: {
     size?: string;
   };
   company_id?: number;
-}) {
-  const response = await api.post<ApiResponse<RecruiterProfile>>("/recruiters/create", payload);
+}, authToken?: string) {
+  const response = await api.post<ApiResponse<RecruiterProfile>>("/recruiters/create", payload, {
+    headers: authToken ? { Authorization: `Bearer ${authToken}` } : undefined
+  });
   return response.data.data;
 }
 

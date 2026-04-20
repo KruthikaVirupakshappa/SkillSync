@@ -15,7 +15,7 @@ import { getMemberDashboard, getTopJobs } from "../../api/analytics";
 import { getApplicationsByMember } from "../../api/applications";
 import { listConnections, listPendingConnections, requestConnection } from "../../api/connections";
 import { getSavedJobs, getJob, saveJob, searchJobs, unsaveJob } from "../../api/jobs";
-import { getMember, searchMembers } from "../../api/members";
+import { createMember, getMember, searchMembers } from "../../api/members";
 import { createPost, getFeedPosts } from "../../api/posts";
 import { searchRecruiters } from "../../api/recruiters";
 import { RightSidebar, Sidebar } from "../../components/layout/Sidebar";
@@ -35,6 +35,7 @@ import type { MemberProfile, MemberSearchItem } from "../../types/member";
 import type { FeedPost, PostType } from "../../types/post";
 import type { RecruiterProfile } from "../../types/recruiter";
 import { formatRelativeDate } from "../../utils/formatDate";
+import { getHttpStatus } from "../../utils/getApiErrorMessage";
 import { getStatusColor } from "../../utils/getStatusColor";
 
 const composerActions: Array<{ type: PostType; label: string; icon: typeof Image }> = [
@@ -76,7 +77,19 @@ export function FeedPage() {
     setError("");
 
     try {
-      const member = await getMember(userId);
+      let member: MemberProfile;
+      try {
+        member = await getMember(userId);
+      } catch (memberError) {
+        if (getHttpStatus(memberError) !== 404) throw memberError;
+        // Some users can authenticate before a member profile row exists.
+        await createMember({
+          member_id: userId,
+          first_name: "First",
+          last_name: "Last"
+        });
+        member = await getMember(userId);
+      }
       setProfile(member);
 
       const keyword = member.skills?.[0] || member.headline?.split(" ")[0] || undefined;

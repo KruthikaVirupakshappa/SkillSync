@@ -42,6 +42,25 @@ services:
       retries: 10
       start_period: 30s
 
+  # Applies database/mongodb/init.js on every `docker compose up`.
+  # The mongo image only runs /docker-entrypoint-initdb.d/ when /data/db is empty;
+  # this one-shot job keeps linkedin_db + indexes in sync for existing volumes.
+  mongo-init:
+    image: mongo:7.0
+    container_name: linkedin_mongo_init
+    depends_on:
+      mongo:
+        condition: service_healthy
+    environment:
+      MONGO_HOST: mongo
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
+    volumes:
+      - ./database/mongodb/init.js:/init.js:ro
+      - ./database/mongodb/apply-init.sh:/apply-init.sh:ro
+    entrypoint: ["/bin/sh", "/apply-init.sh"]
+    restart: "no"
+
   redis:
     image: redis:7.2-alpine
     container_name: linkedin_redis
@@ -127,6 +146,8 @@ services:
         condition: service_healthy
       mongo:
         condition: service_healthy
+      mongo-init:
+        condition: service_completed_successfully
       redis:
         condition: service_healthy
       kafka:
@@ -251,6 +272,8 @@ services:
     depends_on:
       mongo:
         condition: service_healthy
+      mongo-init:
+        condition: service_completed_successfully
       kafka:
         condition: service_healthy
     healthcheck:
@@ -275,6 +298,8 @@ services:
     depends_on:
       mongo:
         condition: service_healthy
+      mongo-init:
+        condition: service_completed_successfully
       redis:
         condition: service_healthy
       kafka:
