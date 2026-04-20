@@ -1,0 +1,47 @@
+SkillSync now uses the same architecture as your Yelp setup:
+  - Docker runs the FastAPI/Kafka/Redis services
+  - MySQL + MongoDB are your existing local/Homebrew instances
+
+Use your usual Workbench / Compass connections:
+  MySQL socket (/tmp/mysql.sock) or TCP 127.0.0.1:3306
+  Mongo URI: mongodb://127.0.0.1:27017/
+
+══════════════════════════════════════════════════════════════
+STEP-BY-STEP: View SkillSync in MySQL Workbench
+══════════════════════════════════════════════════════════════
+
+1. Ensure local MySQL and Mongo are running (the same ones where Yelp DB appears),
+   then from repo:
+     cd backend
+     docker compose up -d
+   (This automatically runs `mysql-init` and `mongo-init` to create `linkedin_db`
+    schema/collections and indexes.)
+
+2. Confirm SkillSync services are up:
+     docker compose ps
+   (You should see auth/profile/job/etc; mysql/mongo are optional profile services.)
+
+3. Workbench connection (reuse your existing one is fine):
+     Hostname:   127.0.0.1   (or local socket /tmp/mysql.sock)
+     Port:       3306
+     Username:   root
+     Password:   MYSQL_ROOT_PASSWORD in backend/.env
+
+4. Connect and refresh Schemas → linkedin_db
+
+══════════════════════════════════════════════════════════════
+STEP-BY-STEP: View SkillSync in MongoDB Compass
+══════════════════════════════════════════════════════════════
+
+1. Stack up (docker compose up -d); local Mongo must be running.
+
+2. Compass URI:
+     mongodb://127.0.0.1:27017/
+
+3. Open/refresh database list → linkedin_db
+
+══════════════════════════════════════════════════════════════
+Optional seed data
+══════════════════════════════════════════════════════════════
+
+     cd backend && python scripts/seed.py
