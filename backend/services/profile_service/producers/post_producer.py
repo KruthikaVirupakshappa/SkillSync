@@ -25,3 +25,10 @@ async def emit_post_commented(actor_id, post_id, comment_id):
         {"comment_id": comment_id},
     )
     await publish_event(topics.POST_COMMENTED, envelope)
+
+async def emit_post_deleted(actor_id, post_id):
+    envelope = build_envelope(
+        topics.POST_DELETED, str(actor_id), "post", str(post_id),
+        {"deleted": True},
+    )
+    await publish_event(topics.POST_DELETED, envelope)

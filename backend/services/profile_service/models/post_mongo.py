@@ -143,3 +143,40 @@ async def list_member_posts(member_id: int, page: int, viewer_id: int | None = N
 
 async def post_exists(post_id: str) -> bool:
     return await _posts().count_documents({"post_id": post_id}, limit=1) > 0
+
+async def delete_post(post_id: str) -> dict:
+    """
+    Hard-delete a post + cascade to likes, comments, and its GridFS image.
+    Returns counts of what was removed.
+    """
+    # Fetch the post first to get the image id (if any)
+    post = await _posts().find_one({"post_id": post_id}, {"_id": 0, "media_url": 1})
+    if not post:
+        return {"deleted": False}
+
+    # Cascade cleanup
+    likes_result = await _likes().delete_many({"post_id": post_id})
+    comments_result = await _comments().delete_many({"post_id": post_id})
+    post_result = await _posts().delete_one({"post_id": post_id})
+
+    # Delete image from GridFS if one was attached
+    media_url = post.get("media_url")
+    if media_url and isinstance(media_url, str) and media_url.startswith("/posts/image/"):
+        try:
+            from models.post_media_mongo import delete_image
+            image_id = media_url.rsplit("/", 1)[-1]
+            await delete_image(image_id)
+        except Exception:
+            pass  # non-fatal
+
+    return {
+        "deleted": post_result.deleted_count > 0,
+        "likes_removed": likes_result.deleted_count,
+        "comments_removed": comments_result.deleted_count,
+    }
+
+
+async def get_post_owner(post_id: str) -> int | None:
+    """Return the member_id that owns this post, or None if not found."""
+    post = await _posts().find_one({"post_id": post_id}, {"_id": 0, "member_id": 1})
+    return post["member_id"] if post else None

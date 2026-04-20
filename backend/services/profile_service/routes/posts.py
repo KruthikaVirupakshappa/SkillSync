@@ -8,6 +8,11 @@ from schemas.posts import (
 )
 from shared.middleware.auth import get_current_user
 from models.post_media_mongo import open_image
+from schemas.posts import (
+    CreatePostRequest, FeedPostsRequest, MemberPostsRequest,
+    LikePostRequest, CreateCommentRequest, ListCommentsRequest,
+    DeletePostRequest,
+)
 
 router = APIRouter()
 
@@ -72,3 +77,10 @@ async def get_image(image_id: str):
             yield chunk
 
     return StreamingResponse(iterator(), media_type=content_type)
+
+@router.post("/delete")
+async def delete(body: DeletePostRequest, u=Depends(get_current_user)):
+    return {
+        "success": True,
+        "data": await ctrl.delete(body.post_id, body.member_id, u["user_id"]),
+    }

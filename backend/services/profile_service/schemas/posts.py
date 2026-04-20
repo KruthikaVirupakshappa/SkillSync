@@ -58,3 +58,7 @@ class CreateCommentRequest(BaseModel):
 class ListCommentsRequest(BaseModel):
     post_id: str
     page: int = 1
+
+class DeletePostRequest(BaseModel):
+    post_id: str
+    member_id: int

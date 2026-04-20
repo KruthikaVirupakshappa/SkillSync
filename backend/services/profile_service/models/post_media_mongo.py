@@ -41,3 +41,15 @@ async def open_image(image_id: str):
         raise ValueError("Image not found")
     ct = (stream.metadata or {}).get("content_type", "application/octet-stream")
     return stream, ct
+
+async def delete_image(image_id: str) -> bool:
+    """Best-effort delete an image from GridFS. Silent on failure."""
+    try:
+        oid = ObjectId(image_id)
+    except (InvalidId, TypeError):
+        return False
+    try:
+        await _bucket().delete(oid)
+        return True
+    except Exception:
+        return False

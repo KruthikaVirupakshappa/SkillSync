@@ -11,6 +11,10 @@ from models.post_media_mongo import upload_image
 from producers.post_producer import (
     emit_post_created, emit_post_liked, emit_post_commented,
 )
+from models.post_mongo import (
+    create_post, list_feed_posts, list_member_posts, post_exists,
+    delete_post, get_post_owner,
+)
 
 
 async def create(body: dict, viewer_id: int) -> dict:
@@ -93,3 +97,23 @@ async def upload(file: UploadFile) -> dict:
     except ValueError as e:
         raise HTTPException(400, str(e))
     return {"media_url": media_url}
+
+async def delete(post_id: str, member_id: int, viewer_id: int) -> dict:
+    if member_id != viewer_id:
+        raise HTTPException(403, "Cannot delete on behalf of another member")
+    owner = await get_post_owner(post_id)
+    if owner is None:
+        raise HTTPException(404, "Post not found")
+    if owner != viewer_id:
+        raise HTTPException(403, "You can only delete your own posts")
+
+    result = await delete_post(post_id)
+
+    # Fire-and-forget Kafka event
+    try:
+        from producers.post_producer import emit_post_deleted
+        await emit_post_deleted(viewer_id, post_id)
+    except Exception:
+        pass
+
+    return {"post_id": post_id, **result}
