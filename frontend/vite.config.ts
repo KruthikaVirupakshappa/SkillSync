@@ -49,6 +49,10 @@ export default defineConfig({
       "/api/events": {
         target: "http://localhost:3008",
         rewrite: (path) => path.replace(/^\/api/, "")
+      },
+      "/api/ai": {
+        target: "http://localhost:3009",
+        rewrite: (path) => path.replace(/^\/api/, "")
       }
     }
   }
