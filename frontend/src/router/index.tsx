@@ -13,6 +13,7 @@ import { JobSearchPage } from "../pages/member/JobSearchPage";
 import { MemberDashboardPage } from "../pages/member/MemberDashboardPage";
 import { ProfilePage } from "../pages/member/ProfilePage";
 import { SavedJobsPage } from "../pages/member/SavedJobsPage";
+import { AIAssistPage } from "../pages/member/AIAssistPage";
 import { MessagesPage } from "../pages/messages/MessagesPage";
 import { AIHiringPage } from "../pages/recruiter/AIHiringPage";
 import { ApplicantReviewPage } from "../pages/recruiter/ApplicantReviewPage";
@@ -70,7 +71,8 @@ export const router = createBrowserRouter([
           { path: "/jobs/:job_id", element: <JobDetailPage /> },
           { path: "/saved-jobs", element: <SavedJobsPage /> },
           { path: "/applications", element: <ApplicationsPage /> },
-          { path: "/dashboard", element: <MemberDashboardPage /> }
+          { path: "/dashboard", element: <MemberDashboardPage /> },
+          { path: "/ai-assist", element: <AIAssistPage /> }
         ]
       },
       {
