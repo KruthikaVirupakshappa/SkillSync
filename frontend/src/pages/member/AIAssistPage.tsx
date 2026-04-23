@@ -80,7 +80,7 @@ function ProfileParserPanel() {
           <div className="grid grid-cols-2 gap-3 text-sm">
             <div>
               <p className="text-text-secondary">Years of Experience</p>
-              <p className="font-bold text-xl">{result.years_of_experience}</p>
+              <p className="text-xl font-bold">{result.years_of_experience}</p>
             </div>
             <div>
               <p className="text-text-secondary">Highest Education</p>
