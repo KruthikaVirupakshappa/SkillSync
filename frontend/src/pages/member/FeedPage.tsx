@@ -16,7 +16,7 @@ import { getApplicationsByMember } from "../../api/applications";
 import { listConnections, listPendingConnections, requestConnection } from "../../api/connections";
 import { getSavedJobs, getJob, saveJob, searchJobs, unsaveJob } from "../../api/jobs";
 import { createMember, getMember, searchMembers } from "../../api/members";
-import { createPost, getFeedPosts } from "../../api/posts";
+import { createPost, getFeedPosts, uploadPostImage } from "../../api/posts";
 import { searchRecruiters } from "../../api/recruiters";
 import { RightSidebar, Sidebar } from "../../components/layout/Sidebar";
 import { Avatar } from "../../components/ui/Avatar";
@@ -68,6 +68,8 @@ export function FeedPage() {
   const [composerType, setComposerType] = useState<PostType>("post");
   const [composerText, setComposerText] = useState("");
   const [mediaUrl, setMediaUrl] = useState("");
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [uploadingImage, setUploadingImage] = useState(false);
   const [posting, setPosting] = useState(false);
 
   async function loadFeed() {
@@ -161,20 +163,35 @@ export function FeedPage() {
   }, [dashboard]);
 
   async function handleCreatePost() {
-    if (!userId || !composerText.trim()) return;
+    if (!userId) return;
+
+    const hasText = composerText.trim().length > 0;
+    const hasMedia = imageFile !== null || mediaUrl.trim().length > 0;
+    if (!hasText && !hasMedia) {
+      toast.error("Add text or an image");
+      return;
+    }
 
     setPosting(true);
     const loadingToast = toast.loading("Publishing post...");
     try {
+      let finalMediaUrl = mediaUrl.trim() || undefined;
+      if (imageFile) {
+        setUploadingImage(true);
+        finalMediaUrl = await uploadPostImage(imageFile);
+        setUploadingImage(false);
+      }
+
       const post = await createPost({
         member_id: userId,
         content: composerText.trim(),
-        post_type: composerType,
-        media_url: mediaUrl.trim() || undefined
+        post_type: imageFile ? "photo" : composerType,
+        media_url: finalMediaUrl
       });
       setPosts((current) => [post, ...current].slice(0, 5));
       setComposerText("");
       setMediaUrl("");
+      setImageFile(null);
       setComposerType("post");
       setComposerOpen(false);
       toast.success("Post published", { id: loadingToast });
@@ -182,6 +199,7 @@ export function FeedPage() {
       toast.error("Could not publish your post", { id: loadingToast });
     } finally {
       setPosting(false);
+      setUploadingImage(false);
     }
   }
 
@@ -229,6 +247,10 @@ export function FeedPage() {
     navigate(search.size ? `/jobs?${search.toString()}` : "/jobs");
   }
 
+  function goToConnectionsPage() {
+    navigate("/connections");
+  }
+
   if (loading) {
     return (
       <div className="grid gap-6 lg:grid-cols-[225px_minmax(0,554px)_300px]">
@@ -270,10 +292,14 @@ export function FeedPage() {
                 <span>Profile views</span>
                 <span>{profile.profile_views ?? 0}</span>
               </div>
-              <div className="flex justify-between">
+              <button
+                type="button"
+                className="flex w-full justify-between text-left hover:text-brand"
+                onClick={goToConnectionsPage}
+              >
                 <span>Connections</span>
                 <span>{profile.connections_count ?? 0}</span>
-              </div>
+              </button>
             </div>
             <Button fullWidth variant="secondary" className="mt-4" onClick={() => navigate(`/profile/${profile.member_id}`)}>
               View profile
@@ -316,8 +342,41 @@ export function FeedPage() {
                 onChange={(event) => setComposerText(event.target.value)}
                 placeholder={`Share a ${composerType} with your network`}
               />
-              {composerType !== "post" ? (
-                <Input value={mediaUrl} onChange={(event) => setMediaUrl(event.target.value)} placeholder="Optional media URL" />
+              {composerType === "photo" ? (
+                <div className="space-y-2">
+                  <label className="flex cursor-pointer items-center justify-center gap-2 rounded-card border border-dashed px-4 py-3 text-sm text-text-secondary hover:bg-hover">
+                    <Image className="h-4 w-4" />
+                    {imageFile ? imageFile.name : "Choose an image"}
+                    <input
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp,image/gif"
+                      className="hidden"
+                      onChange={(event) => {
+                        const file = event.target.files?.[0] ?? null;
+                        if (file && file.size > 5 * 1024 * 1024) {
+                          toast.error("Image must be under 5MB");
+                          return;
+                        }
+                        setImageFile(file);
+                      }}
+                    />
+                  </label>
+                  {imageFile ? (
+                    <button
+                      type="button"
+                      className="text-xs text-text-secondary hover:text-text-primary"
+                      onClick={() => setImageFile(null)}
+                    >
+                      Remove image
+                    </button>
+                  ) : null}
+                </div>
+              ) : composerType !== "post" ? (
+                <Input
+                  value={mediaUrl}
+                  onChange={(event) => setMediaUrl(event.target.value)}
+                  placeholder="Optional media URL"
+                />
               ) : null}
               <div className="flex justify-end gap-2">
                 <Button
@@ -327,12 +386,17 @@ export function FeedPage() {
                     setComposerOpen(false);
                     setComposerType("post");
                     setMediaUrl("");
+                    setImageFile(null);
                   }}
                 >
                   Cancel
                 </Button>
-                <Button type="button" onClick={() => void handleCreatePost()} disabled={posting || !composerText.trim()}>
-                  Publish
+                <Button
+                  type="button"
+                  onClick={() => void handleCreatePost()}
+                  disabled={posting || uploadingImage || (!composerText.trim() && !imageFile && !mediaUrl.trim())}
+                >
+                  {uploadingImage ? "Uploading..." : "Publish"}
                 </Button>
               </div>
             </div>
