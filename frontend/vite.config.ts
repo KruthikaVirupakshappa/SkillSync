@@ -1,18 +1,18 @@
 import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
- 
+
 /** Avoid EPIPE / broken pipe on large multipart uploads (photo / resume). */
 const proxyLong = {
   changeOrigin: true,
   timeout: 120_000,
   proxyTimeout: 120_000
 } as const;
- 
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
   /** If set (e.g. http://localhost:3000), all `/api/*` goes to the gateway — best for uploads. */
   const gateway = env.VITE_PROXY_GATEWAY?.trim();
- 
+
   const serviceProxies: Record<string, object> = {
     "/api/auth": {
       target: "http://localhost:3001",
@@ -75,7 +75,7 @@ export default defineConfig(({ mode }) => {
       ...proxyLong
     }
   };
- 
+
   return {
     plugins: [react()],
     server: {
