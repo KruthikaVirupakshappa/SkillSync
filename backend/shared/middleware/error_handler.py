@@ -3,8 +3,6 @@ from fastapi import Request
 from fastapi.responses import JSONResponse
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-<<<<<<< Updated upstream
-=======
 
 
 def add_cors(app) -> None:
@@ -19,7 +17,6 @@ def add_cors(app) -> None:
         allow_methods=["*"],
         allow_headers=["*"],
     )
->>>>>>> Stashed changes
 
 
 class AppException(Exception):
@@ -27,20 +24,6 @@ class AppException(Exception):
         self.status_code = status_code
         self.message = message
         super().__init__(message)
-
-
-def add_cors(app) -> None:
-    app.add_middleware(
-        CORSMiddleware,
-        allow_origins=[
-            "http://localhost:5173",
-            "http://localhost:3000",
-            "http://127.0.0.1:5173",
-        ],
-        allow_credentials=True,
-        allow_methods=["*"],
-        allow_headers=["*"],
-    )
 
 
 def register_error_handlers(app) -> None:
