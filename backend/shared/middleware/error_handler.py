@@ -1,3 +1,4 @@
+import os
 import traceback
 from fastapi import Request
 from fastapi.responses import JSONResponse
@@ -6,13 +7,11 @@ from fastapi.middleware.cors import CORSMiddleware
 
 
 def add_cors(app) -> None:
+    raw = os.getenv("CORS_ORIGINS", "http://localhost:5173,http://localhost:3000,http://127.0.0.1:5173")
+    origins = [o.strip() for o in raw.split(",") if o.strip()]
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=[
-            "http://localhost:5173",
-            "http://localhost:3000",
-            "http://127.0.0.1:5173",
-        ],
+        allow_origins=origins,
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
