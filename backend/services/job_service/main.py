@@ -3,7 +3,7 @@ from fastapi import FastAPI
 from shared.database.mysql import get_pool, close_pool
 from shared.redis_utils.client import get_redis
 from shared.kafka_utils.producer import close_producer
-from shared.middleware.error_handler import register_error_handlers
+from shared.middleware.error_handler import register_error_handlers, add_cors
 from shared.middleware.logger import LoggerMiddleware
 from shared.utils.trace_id import TraceMiddleware
 from routes.jobs import router
@@ -21,6 +21,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="Job Service", lifespan=lifespan)
 app.add_middleware(LoggerMiddleware)
 app.add_middleware(TraceMiddleware)
+add_cors(app)
 register_error_handlers(app)
 app.include_router(router, prefix="/jobs")
 
