@@ -5,7 +5,7 @@ from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from jose import JWTError, jwt
 from shared.database.mongo import get_db
 from shared.kafka_utils.producer import close_producer
-from shared.middleware.error_handler import register_error_handlers, add_cors
+from shared.middleware.error_handler import register_error_handlers
 from shared.middleware.logger import LoggerMiddleware
 from shared.utils.trace_id import TraceMiddleware
 from models.thread import get_thread
@@ -23,7 +23,6 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="Messaging Service", lifespan=lifespan)
 app.add_middleware(LoggerMiddleware)
 app.add_middleware(TraceMiddleware)
-add_cors(app)
 register_error_handlers(app)
 app.include_router(threads_router,  prefix="/threads")
 app.include_router(messages_router, prefix="/messages")

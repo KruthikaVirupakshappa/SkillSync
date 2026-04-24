@@ -1,5 +1,5 @@
 import type { FormEvent } from "react";
-import { BarChart3, Bookmark, BriefcaseBusiness, ChevronDown, Home, LogOut, MessageSquare, Search, Sparkles, User, Users } from "lucide-react";
+import { BarChart3, Bookmark, BriefcaseBusiness, ChevronDown, Home, LogOut, MessageSquare, Search, User, Users } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { logout as logoutRequest } from "../../api/auth";
@@ -36,8 +36,7 @@ export function Navbar() {
             { to: "/connections", label: "My Network", icon: Users },
             { to: "/jobs", label: "Jobs", icon: BriefcaseBusiness },
             { to: "/messages", label: "Messaging", icon: MessageSquare },
-            { to: "/dashboard", label: "Analytics", icon: BarChart3 },
-            { to: "/ai-assist", label: "AI Assist", icon: Sparkles }
+            { to: "/dashboard", label: "Analytics", icon: BarChart3 }
           ],
     [role]
   );
@@ -149,13 +148,6 @@ export function Navbar() {
                       >
                         <Bookmark className="h-4 w-4 text-brand" />
                         Saved jobs
-                      </Link>
-                      <Link
-                        to="/ai-assist"
-                        className="flex items-center gap-3 rounded-card px-3 py-2 text-sm font-semibold text-text-primary hover:bg-hover hover:no-underline"
-                      >
-                        <Sparkles className="h-4 w-4 text-brand" />
-                        AI Assistant
                       </Link>
                     </>
                   ) : (
