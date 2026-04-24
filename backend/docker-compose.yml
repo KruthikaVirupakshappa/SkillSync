@@ -1,4 +1,7 @@
-version: '3.9'
+# When app services run in Compose, override .env REDIS_HOST=127.0.0.1 → redis service.
+x-redis-in-docker: &redis-in-docker
+  REDIS_HOST: redis
+  REDIS_PORT: 6379
 
 services:
   # ── Infrastructure ──────────────────────────────────────────────
@@ -6,14 +9,15 @@ services:
     image: mysql:8.0
     container_name: linkedin_mysql
     restart: unless-stopped
-    profiles: ["docker-db"]
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
       MYSQL_DATABASE: ${MYSQL_DATABASE}
-    # Same host ports as typical Docker DBs (e.g. Yelp): Workbench → localhost:3306
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    # Same host ports as typical Docker DBs (e.g. Yelp): Workbench -> localhost:3306
     # Stop other stacks using 3306/27017 before starting SkillSync (only one listener per port).
     ports:
-      - "3306:3306"
+      - "3307:3306"
     volumes:
       - mysql_data:/var/lib/mysql
       - ./database/mysql/init.sql:/docker-entrypoint-initdb.d/init.sql
@@ -28,18 +32,39 @@ services:
     image: mongo:7.0
     container_name: linkedin_mongo
     restart: unless-stopped
-    profiles: ["docker-db"]
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
     ports:
-      - "27017:27017"
+      - "27018:27017"
     volumes:
       - mongo_data:/data/db
       - ./database/mongodb/init.js:/docker-entrypoint-initdb.d/init.js
     healthcheck:
-      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      test: ["CMD", "mongosh", "-u", "${MONGO_INITDB_ROOT_USERNAME}", "-p", "${MONGO_INITDB_ROOT_PASSWORD}", "--authenticationDatabase", "admin", "--eval", "db.adminCommand('ping')"]
       interval: 10s
       timeout: 5s
       retries: 10
       start_period: 30s
+
+  # Applies database/mongodb/init.js on every `docker compose up`.
+  # The mongo image only runs /docker-entrypoint-initdb.d/ when /data/db is empty;
+  # this one-shot job keeps linkedin_db + indexes in sync for existing volumes.
+  mongo-init:
+    image: mongo:7.0
+    container_name: linkedin_mongo_init_docker
+    depends_on:
+      mongo:
+        condition: service_healthy
+    environment:
+      MONGO_HOST: mongo
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
+    volumes:
+      - ./database/mongodb/init.js:/init.js:ro
+      - ./database/mongodb/apply-init.sh:/apply-init.sh:ro
+    entrypoint: ["/bin/sh", "/apply-init.sh"]
+    restart: "no"
 
   redis:
     image: redis:7.2-alpine
@@ -62,11 +87,11 @@ services:
     environment:
       KAFKA_NODE_ID: 1
       KAFKA_PROCESS_ROLES: broker,controller
-      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,CONTROLLER://0.0.0.0:9093
-      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,PLAINTEXT_HOST://0.0.0.0:9093,CONTROLLER://0.0.0.0:9094
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,PLAINTEXT_HOST://127.0.0.1:9093
       KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
-      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT
-      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9094
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
@@ -74,7 +99,7 @@ services:
       KAFKA_LOG_DIRS: /var/lib/kafka/data
       CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
     ports:
-      - "9094:9092"
+      - "9093:9093"
     volumes:
       - kafka_data:/var/lib/kafka/data
     healthcheck:
@@ -84,11 +109,11 @@ services:
       retries: 10
       start_period: 30s
 
-  # Creates linkedin_db + schema in local/Homebrew MySQL (host.docker.internal:3306)
-  # so app services can start without manual SQL.
-  mysql-init:
+  # Optional: seed MySQL/Mongo on the host (Homebrew). Not used by default app stack.
+  mysql-init-host:
+    profiles: ["host-db"]
     image: mysql:8.0
-    container_name: linkedin_mysql_init
+    container_name: linkedin_mysql_init_host
     restart: "no"
     env_file: .env
     volumes:
@@ -98,11 +123,10 @@ services:
       mysql -hhost.docker.internal -P3306 -uroot -p$$MYSQL_ROOT_PASSWORD -e "CREATE DATABASE IF NOT EXISTS linkedin_db;";
       mysql --force -hhost.docker.internal -P3306 -uroot -p$$MYSQL_ROOT_PASSWORD linkedin_db < /init.sql'
 
-  # Creates Mongo collections/indexes in local/Homebrew Mongo (host.docker.internal:27017)
-  # so app services can start with required structures without manual commands.
-  mongo-init:
+  mongo-init-host:
+    profiles: ["host-db"]
     image: mongo:7.0
-    container_name: linkedin_mongo_init
+    container_name: linkedin_mongo_init_host
     restart: "no"
     volumes:
       - ./database/mongodb/init.js:/init.js:ro
@@ -121,11 +145,12 @@ services:
     environment:
       PORT: ${AUTH_SERVICE_PORT}
       PYTHONPATH: /app
+      <<: *redis-in-docker
     ports:
       - "${AUTH_SERVICE_PORT}:${AUTH_SERVICE_PORT}"
     depends_on:
-      mysql-init:
-        condition: service_completed_successfully
+      mysql:
+        condition: service_healthy
       redis:
         condition: service_healthy
     healthcheck:
@@ -145,11 +170,14 @@ services:
     environment:
       PORT: ${PROFILE_SERVICE_PORT}
       PYTHONPATH: /app
+      <<: *redis-in-docker
     ports:
       - "${PROFILE_SERVICE_PORT}:${PROFILE_SERVICE_PORT}"
     depends_on:
-      mysql-init:
-        condition: service_completed_successfully
+      mysql:
+        condition: service_healthy
+      mongo:
+        condition: service_healthy
       mongo-init:
         condition: service_completed_successfully
       redis:
@@ -176,8 +204,8 @@ services:
     ports:
       - "${RECRUITER_SERVICE_PORT}:${RECRUITER_SERVICE_PORT}"
     depends_on:
-      mysql-init:
-        condition: service_completed_successfully
+      mysql:
+        condition: service_healthy
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:${RECRUITER_SERVICE_PORT}/health')"]
       interval: 10s
@@ -195,11 +223,12 @@ services:
     environment:
       PORT: ${CONNECTION_SERVICE_PORT}
       PYTHONPATH: /app
+      <<: *redis-in-docker
     ports:
       - "${CONNECTION_SERVICE_PORT}:${CONNECTION_SERVICE_PORT}"
     depends_on:
-      mysql-init:
-        condition: service_completed_successfully
+      mysql:
+        condition: service_healthy
       redis:
         condition: service_healthy
       kafka:
@@ -221,11 +250,12 @@ services:
     environment:
       PORT: ${JOB_SERVICE_PORT}
       PYTHONPATH: /app
+      <<: *redis-in-docker
     ports:
       - "${JOB_SERVICE_PORT}:${JOB_SERVICE_PORT}"
     depends_on:
-      mysql-init:
-        condition: service_completed_successfully
+      mysql:
+        condition: service_healthy
       redis:
         condition: service_healthy
       kafka:
@@ -247,11 +277,14 @@ services:
     environment:
       PORT: ${APPLICATION_SERVICE_PORT}
       PYTHONPATH: /app
+      <<: *redis-in-docker
     ports:
       - "${APPLICATION_SERVICE_PORT}:${APPLICATION_SERVICE_PORT}"
     depends_on:
-      mysql-init:
-        condition: service_completed_successfully
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
       kafka:
         condition: service_healthy
     healthcheck:
@@ -274,6 +307,8 @@ services:
     ports:
       - "${MESSAGING_SERVICE_PORT}:${MESSAGING_SERVICE_PORT}"
     depends_on:
+      mongo:
+        condition: service_healthy
       mongo-init:
         condition: service_completed_successfully
       kafka:
@@ -295,9 +330,12 @@ services:
     environment:
       PORT: ${ANALYTICS_SERVICE_PORT}
       PYTHONPATH: /app
+      <<: *redis-in-docker
     ports:
       - "${ANALYTICS_SERVICE_PORT}:${ANALYTICS_SERVICE_PORT}"
     depends_on:
+      mongo:
+        condition: service_healthy
       mongo-init:
         condition: service_completed_successfully
       redis:
@@ -310,6 +348,40 @@ services:
       timeout: 5s
       retries: 5
       start_period: 20s
+
+  ai-service:
+    build:
+      context: .
+      dockerfile: services/ai_service/Dockerfile
+    container_name: linkedin_ai
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      PORT: ${AI_SERVICE_PORT}
+      PYTHONPATH: /app
+    ports:
+      - "${AI_SERVICE_PORT}:${AI_SERVICE_PORT}"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      mongo-init:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      profile-service:
+        condition: service_healthy
+      job-service:
+        condition: service_healthy
+      recruiter-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:3010/ai/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 25s
 
 volumes:
   mysql_data:
