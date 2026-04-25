@@ -3,7 +3,11 @@ import { useEffect, useRef, useState, type RefObject } from "react";
 import toast from "react-hot-toast";
 import { useNavigate, useParams } from "react-router-dom";
 <<<<<<< Updated upstream
+<<<<<<< Updated upstream
 import { getMember, updateMember } from "../../api/members";
+=======
+import { deleteMember } from "../../api/members";
+>>>>>>> Stashed changes
 =======
 import { deleteMember } from "../../api/members";
 >>>>>>> Stashed changes
@@ -68,8 +72,13 @@ export function ProfilePage() {
 =======
   const currentRole = authStore((state) => state.role);
   const logout = authStore((state) => state.logout);
+<<<<<<< Updated upstream
+>>>>>>> Stashed changes
+=======
 >>>>>>> Stashed changes
   const [member, setMember] = useState<MemberProfile | null>(null);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [deleteLoading, setDeleteLoading] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [activeModal, setActiveModal] = useState<ProfileActiveModal | null>(null);
