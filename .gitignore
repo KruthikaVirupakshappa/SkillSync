@@ -135,8 +135,10 @@ celerybeat.pid
 # SageMath parsed files
 *.sage.py
 
-# Environments
-# (.env not listed here — backend/.env is tracked for local Docker defaults; avoid committing real secrets.)
+# Environments — commit `.env.example` templates; keep real secrets in `.env` only (untracked).
+!.env.example
+# Local overrides loaded after `.env` (e.g. backend/.env.local for host + Docker DB ports).
+**/.env.local
 .envrc
 .venv
 env/
@@ -198,6 +200,7 @@ cython_debug/
 # Local machine files
 .DS_Store
 .ollama/
+frontend/.env.local
 
 # Cursor
 #  Cursor is an AI-powered code editor. `.cursorignore` specifies files/directories to
