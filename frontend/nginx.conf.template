@@ -1,9 +1,16 @@
 server {
   listen 80;
   server_name _;
+  client_max_body_size 20m;
 
   root /usr/share/nginx/html;
   index index.html;
+
+  # Legacy app URL (/recruiters/:id showed a minimal stub). Redirect to full SPA profile.
+  # Include `$http_host` so :8080 and other forwarded ports survive the Location header.
+  location ~ ^/recruiters/(\d+)/?$ {
+    return 302 $scheme://$http_host/profile/$1?type=recruiter;
+  }
 
   # SPA fallback (React Router)
   location / {
