@@ -36,7 +36,7 @@ export function JobSearchPage() {
   const [pageSize, setPageSize] = useState(10);
 
   useEffect(() => {
-    const next = {
+    const next: JobFilterState = {
       keyword: searchParams.get("keyword") ?? "",
       location: searchParams.get("location") ?? "",
       employment_type: searchParams.get("employment_type") ?? "",
